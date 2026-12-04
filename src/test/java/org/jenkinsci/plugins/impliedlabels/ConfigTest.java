@@ -27,6 +27,7 @@ import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.hasItem;
 import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.CoreMatchers.not;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.CoreMatchers.startsWith;
@@ -209,7 +210,8 @@ class ConfigTest {
             HtmlPage page = wc.goTo("manage/label-implications/");
             assertThat(page.getTitleText(), startsWith("Label implications - Manage Jenkins"));
             assertThat(
-                    page.querySelector(".jenkins-app-bar h1").getTextContent(), containsString("Label implications"));
+                    page.querySelector("#main-panel .jenkins-app-bar h1").getTextContent(),
+                    containsString("Label implications"));
             assertThat(page.querySelector(".jenkins-app-bar a[href='configure']"), notNullValue());
             assertThat(page.getElementById("executors"), nullValue());
             String text = page.getVisibleText();
@@ -227,6 +229,7 @@ class ConfigTest {
             HtmlPage page = wc.goTo("manage/label-implications/configure");
             assertThat(page.querySelector("#bottom-sticker"), notNullValue());
             assertThat(page.getElementById("executors"), nullValue());
+            assertThat(page.getVisibleText(), not(containsString("jenkins-app-bar")));
 
             HtmlForm form = page.getFormByName("config");
             List<HtmlInput> atoms = form.getInputsByName("_.atoms");

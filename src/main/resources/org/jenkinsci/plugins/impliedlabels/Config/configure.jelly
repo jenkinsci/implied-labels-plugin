@@ -24,12 +24,10 @@ THE SOFTWARE.
 
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form">
-  <j:set var="header">
+  <l:settings-subpage permission="${app.ADMINISTER}" title="${%Configure}" header="${null}" includeBreadcrumb="true" noDefer="true">
     <l:app-bar title="${it.displayName}" />
     <div class="jenkins-page-description">${it.description}</div>
-  </j:set>
 
-  <l:settings-subpage permission="${app.ADMINISTER}" title="${%Configure}" header="${header}" includeBreadcrumb="true" noDefer="true">
     <f:form method="post" name="config" action="configSubmit" class="jenkins-form">
       <f:repeatable var="impl" items="${it.implications()}" add="${%New_Implication}">
         <f:entry title="${%Labels}">
