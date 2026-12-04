@@ -46,49 +46,44 @@ THE SOFTWARE.
     </d:tag>
   </d:taglib>
 
-  <l:layout permission="${app.ADMINISTER}" title="${it.displayName}">
-    <l:header />
-    <l:side-panel>
-      <l:tasks>
-        <l:task icon="icon-gear2 icon-md" href="${rootURL}/manage" title="${%Manage_Jenkins}" permission="${app.ADMINISTER}" />
-        <l:task icon="icon-setting icon-md" href="configure" title="${%Configure}" permission="${app.ADMINISTER}" />
-      </l:tasks>
-      <t:executors computers="${[it]}"/>
-    </l:side-panel>
+  <l:settings-subpage permission="${app.ADMINISTER}" header="${null}" noDefer="true">
+    <l:app-bar title="${it.displayName}">
+      <a href="configure" class="jenkins-button">
+        <l:icon src="symbol-settings" />
+        ${%Configure}
+      </a>
+    </l:app-bar>
+    <div class="jenkins-page-description">${it.description}</div>
 
-    <l:main-panel>
-      <h1>${it.displayName}</h1>
+    <table class="jenkins-table sortable jenkins-!-margin-bottom-0">
+      <thead>
+        <tr>
+          <th initialSortDir="down">${%Inferred_labels}</th>
+          <th>${%Expression}</th>
+          <th>${%Size}</th>
+        </tr>
+      </thead>
+      <j:forEach var="implication" items="${it.implications()}">
+        <tr>
+          <td><local:atoms atoms="${implication.atoms()}"/></td>
+          <td><local:labelLink label="${implication.expression()}" text="${implication.expressionString()}"/></td>
+          <td>${implication.labelSize()}</td>
+        </tr>
+      </j:forEach>
+    </table>
 
-      <table class="jenkins-table sortable jenkins-!-margin-bottom-0">
-        <thead>
-          <tr>
-            <th initialSortDir="down">${%Inferred_labels}</th>
-            <th>${%Expression}</th>
-            <th>${%Size}</th>
-          </tr>
-        </thead>
-        <j:forEach var="implication" items="${it.implications()}">
-          <tr>
-            <td><local:atoms atoms="${implication.atoms()}"/></td>
-            <td><local:labelLink label="${implication.expression()}" text="${implication.expressionString()}"/></td>
-            <td>${implication.labelSize()}</td>
-          </tr>
-        </j:forEach>
-      </table>
-
-      <h2>${%Redundant_Labels}</h2>
-      <table class="jenkins-table sortable">
-        <thead>
-          <tr>
-            <th initialSortDir="down">${%Node_name}</th>
-            <th>${%Redundant_labels}</th>
-          </tr>
-        </thead>
-        <local:redundantLabels node="${app}"/>
-        <j:forEach var="node" items="${app.nodes}">
-          <local:redundantLabels node="${node}"/>
-        </j:forEach>
-      </table>
-    </l:main-panel>
-  </l:layout>
+    <h2>${%Redundant_Labels}</h2>
+    <table class="jenkins-table sortable">
+      <thead>
+        <tr>
+          <th initialSortDir="down">${%Node_name}</th>
+          <th>${%Redundant_labels}</th>
+        </tr>
+      </thead>
+      <local:redundantLabels node="${app}"/>
+      <j:forEach var="node" items="${app.nodes}">
+        <local:redundantLabels node="${node}"/>
+      </j:forEach>
+    </table>
+  </l:settings-subpage>
 </j:jelly>

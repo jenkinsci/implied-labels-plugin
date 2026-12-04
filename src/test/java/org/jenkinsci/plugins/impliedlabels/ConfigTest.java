@@ -27,6 +27,10 @@ import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.hasItem;
 import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.CoreMatchers.not;
+import static org.hamcrest.CoreMatchers.notNullValue;
+import static org.hamcrest.CoreMatchers.nullValue;
+import static org.hamcrest.CoreMatchers.startsWith;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.collection.IsEmptyCollection.empty;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -56,6 +60,9 @@ import jenkins.model.Jenkins;
 import org.hamcrest.Description;
 import org.hamcrest.TypeSafeMatcher;
 import org.htmlunit.FailingHttpStatusCodeException;
+import org.htmlunit.html.HtmlForm;
+import org.htmlunit.html.HtmlInput;
+import org.htmlunit.html.HtmlPage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.JenkinsRule;
@@ -194,6 +201,47 @@ class ConfigTest {
                     assertThrows(FailingHttpStatusCodeException.class, () -> wc.goTo("label-implications/configure"));
             assertThat(ex2.getStatusMessage(), equalTo("Forbidden"));
         }
+    }
+
+    @Test
+    void overviewPageUsesManageJenkinsLayout() throws Exception {
+        j.jenkins.setLabelString("rhel65 linux");
+        try (WebClient wc = j.createWebClient()) {
+            HtmlPage page = wc.goTo("manage/label-implications/");
+            assertThat(page.getTitleText(), startsWith("Label implications - Manage Jenkins"));
+            assertThat(
+                    page.querySelector("#main-panel .jenkins-app-bar h1").getTextContent(),
+                    containsString("Label implications"));
+            assertThat(page.querySelector(".jenkins-app-bar a[href='configure']"), notNullValue());
+            assertThat(page.getElementById("executors"), nullValue());
+            String text = page.getVisibleText();
+            assertThat(text, containsString("Inferred labels"));
+            assertThat(text, containsString("Redundant Labels"));
+            assertThat(text, containsString("rhel64||rhel65"));
+        }
+    }
+
+    @Test
+    void configurePageSavesImplications() throws Exception {
+        config.implications(
+                Arrays.asList(new Implication("rhel64 || rhel65", "rhel6"), new Implication("rhel6", "rhel")));
+        try (WebClient wc = j.createWebClient()) {
+            HtmlPage page = wc.goTo("manage/label-implications/configure");
+            assertThat(page.querySelector("#bottom-sticker"), notNullValue());
+            assertThat(page.getElementById("executors"), nullValue());
+            assertThat(page.getVisibleText(), not(containsString("jenkins-app-bar")));
+
+            HtmlForm form = page.getFormByName("config");
+            List<HtmlInput> atoms = form.getInputsByName("_.atoms");
+            assertThat(atoms.size(), is(2));
+            atoms.get(1).setValue("rhel linux");
+            j.submit(form);
+        }
+        List<String> saved = new ArrayList<>();
+        for (Implication i : config.implications()) {
+            saved.add(i.expressionString() + " -> " + i.atomsString());
+        }
+        assertThat(saved, sameMembers("rhel64||rhel65 -> rhel6", "rhel6 -> linux rhel"));
     }
 
     @Test

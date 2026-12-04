@@ -24,37 +24,24 @@ THE SOFTWARE.
 
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form">
-  <l:layout permission="${app.ADMINISTER}" title="${it.displayName}">
-    <l:side-panel>
-      <l:tasks>
-        <l:task icon="icon-gear2 icon-md" href="${rootURL}/manage" title="${%Manage_Jenkins}" permission="${app.ADMINISTER}" />
-        <l:task icon="icon-up icon-md" href="." title="${it.displayName}" permission="${app.ADMINISTER}" />
-      </l:tasks>
-      <t:executors computers="${[it]}"/>
-    </l:side-panel>
+  <l:settings-subpage permission="${app.ADMINISTER}" title="${%Configure}" header="${null}" includeBreadcrumb="true" noDefer="true">
+    <l:app-bar title="${it.displayName}" />
+    <div class="jenkins-page-description">${it.description}</div>
 
-    <l:main-panel>
-      <h1>${it.displayName}</h1>
-
-      <f:form method="post" action="configSubmit">
-        <f:entry>
-          <f:repeatable var="impl" items="${it.implications()}" add="${%New_Implication}">
-            <table width="100%" class="bigtable">
-              <f:entry>
-                <label>${%Labels}<f:textbox value="${impl.atomsString()}" field="atoms" style="width: 30%" autoCompleteDelimChar=" " autoCompleteUrl="${rootURL}/label-implications/autoCompleteLabels"/></label>
-                <st:nbsp/>
-                <labels>${%Expression}<f:textbox value="${impl.expressionString()}" field="expression" checkUrl="${rootURL}/label-implications/checkExpression" checkDependsOn="expression" autoCompleteUrl="${rootURL}/label-implications/autoCompleteLabels" autoCompleteDelimChar=" "/></labels>
-                <st:nbsp/>
-                <f:repeatableDeleteButton />
-              </f:entry>
-            </table>
-          </f:repeatable>
+    <f:form method="post" name="config" action="configSubmit" class="jenkins-form">
+      <f:repeatable var="impl" items="${it.implications()}" add="${%New_Implication}">
+        <f:entry title="${%Labels}">
+          <f:textbox value="${impl.atomsString()}" field="atoms" autoCompleteDelimChar=" " autoCompleteUrl="${rootURL}/label-implications/autoCompleteLabels"/>
         </f:entry>
+        <f:entry title="${%Expression}">
+          <f:textbox value="${impl.expressionString()}" field="expression" checkUrl="${rootURL}/label-implications/checkExpression" checkDependsOn="expression" autoCompleteUrl="${rootURL}/label-implications/autoCompleteLabels" autoCompleteDelimChar=" "/>
+        </f:entry>
+        <f:repeatableDeleteButton />
+      </f:repeatable>
 
-        <f:block>
-          <f:submit value="${%Save}"/>
-        </f:block>
-      </f:form>
-    </l:main-panel>
-  </l:layout>
+      <f:bottomButtonBar>
+        <f:submit value="${%Save}"/>
+      </f:bottomButtonBar>
+    </f:form>
+  </l:settings-subpage>
 </j:jelly>
